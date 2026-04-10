@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContaFácil — Sistema Contábil</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #D9D5CC;
+    --border2: #C5C0B5;
+    --text: #1A1915;
+    --text2: #5C5A54;
+    --text3: #9E9B93;
+    --green: #1D6B45;
+    --green-bg: #E4F2EB;
+    --green-mid: #2D9F68;
+    --red: #A33030;
+    --red-bg: #FAEAEA;
+    --red-mid: #D64B4B;
+    --amber: #8A5E0A;
+    --amber-bg: #FDF3DC;
+    --blue: #1A4F8A;
+    --blue-bg: #E6F0FA;
+    --accent: #2D6A4F;
+    --accent-hover: #235A41;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.05);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--text);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+
+  .logo span { color: #6EE5A8; }
+
+  .topbar-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.5px;
+  }
+
+  /* LAYOUT */
+  .shell {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-section {
+    padding: 0.25rem 1rem 0.5rem;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-top: 0.75rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.55rem 1.25rem;
+    cursor: pointer;
+    border-radius: 0;
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 400;
+    transition: background 0.15s, color 0.15s;
+    border-left: 3px solid transparent;
+    margin: 0 0.5rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+
+  .nav-item.active {
+    background: #E8F5EE;
+    color: var(--accent);
+    font-weight: 500;
+    border-left-color: var(--accent);
+  }
+
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  /* MAIN */
+  .main {
+    padding: 2rem 2.5rem;
+    overflow-x: hidden;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.5px;
+  }
+
+  .page-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 1.75rem;
+  }
+
+  /* CARDS SUMMARY */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 2rem;
+  }
+
+  .sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sum-card .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .sum-card .value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .sum-card .value.positive { color: var(--green); }
+  .sum-card .value.negative { color: var(--red); }
+  .sum-card .value.neutral { color: var(--blue); }
+
+  .sum-card .trend {
+    font-size: 11px;
+    margin-top: 4px;
+    color: var(--text3);
+  }
+
+  .sum-card.highlight-green { background: var(--green-bg); border-color: #A8D9BC; }
+  .sum-card.highlight-red { background: var(--red-bg); border-color: #F1B8B8; }
+
+  /* FORM CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.3px;
+  }
+
+  input, select, textarea {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.85rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.12);
+    background: #fff;
+  }
+
+  textarea { resize: vertical; min-height: 70px; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; }
+
+  .btn {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0.55rem 1.25rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: none;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .btn-outline:hover { background: var(--bg); }
+
+  .btn-danger {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #F1B8B8;
+  }
+
+  .btn-danger:hover { background: #f7d4d4; }
+
+  /* TYPE TABS */
+  .type-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .type-tab {
+    padding: 0.45rem 1.1rem;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    background: var(--surface);
+    transition: all 0.15s;
+  }
+
+  .type-tab.receita.selected {
+    background: var(--green-bg);
+    border-color: var(--green-mid);
+    color: var(--green);
+  }
+
+  .type-tab.despesa.selected {
+    background: var(--red-bg);
+    border-color: var(--red-mid);
+    color: var(--red);
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 1rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+
+  tbody td {
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .badge.receita { background: var(--green-bg); color: var(--green); }
+  .badge.despesa { background: var(--red-bg); color: var(--red); }
+
+  .badge.pago { background: #E4F2EB; color: #1D6B45; }
+  .badge.pendente { background: var(--amber-bg); color: var(--amber); }
+  .badge.atrasado { background: var(--red-bg); color: var(--red); }
+
+  .mono { font-family: 'DM Mono', monospace; font-size: 13px; }
+
+  .amount-pos { color: var(--green); font-family: 'DM Mono', monospace; }
+  .amount-neg { color: var(--red); font-family: 'DM Mono', monospace; }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar input, .filter-bar select {
+    max-width: 180px;
+    font-size: 13px;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .filter-bar .spacer { flex: 1; }
+
+  /* CHART BARS */
+  .chart-area {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 120px;
+    padding: 0 4px;
+  }
+
+  .bar-group {
+    flex: 1;
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    position: relative;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    transition: opacity 0.2s;
+    cursor: default;
+    position: relative;
+  }
+
+  .bar.rec { background: var(--green-mid); }
+  .bar.dep { background: var(--red-mid); }
+
+  .bar:hover { opacity: 0.8; }
+
+  .chart-labels {
+    display: flex;
+    gap: 6px;
+    padding: 6px 4px 0;
+  }
+
+  .chart-labels span {
+    flex: 1;
+    text-align: center;
+    font-size: 10px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+  }
+
+  .empty-state .icon { font-size: 36px; margin-bottom: 0.75rem; }
+  .empty-state p { font-size: 14px; }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--text);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    box-shadow: var(--shadow);
+  }
+
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { background: var(--green); }
+  #toast.error { background: var(--red); }
+
+  /* MODAL */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,8,0.5);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+    animation: pop 0.2s ease;
+  }
+
+  @keyframes pop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 1.25rem;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .main { padding: 1.25rem; }
+  }
+
+  @media (max-width: 520px) {
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  /* CATEGORY COLORS */
+  .cat-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--surface2);
+    color: var(--text2);
+  }
+
+  /* SECTION DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 4px; }
+
+  /* RELATORIO */
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .top-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .top-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .top-item .name {
+    font-size: 13px;
+    flex: 1;
+    color: var(--text);
+  }
+
+  .top-item .pct {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text2);
+    min-width: 36px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Conta<span>Fácil</span></div>
+  <div class="topbar-date" id="topbar-date"></div>
+</div>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="nav-section">Visão Geral</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">◈</span> Dashboard
+    </div>
+    <div class="nav-section">Lançamentos</div>
+    <div class="nav-item" onclick="showPage('novo')">
+      <span class="nav-icon">+</span> Novo Lançamento
+    </div>
+    <div class="nav-item" onclick="showPage('transacoes')">
+      <span class="nav-icon">≡</span> Transações
+    </div>
+    <div class="nav-section">Análise</div>
+    <div class="nav-item" onclick="showPage('relatorio')">
+      <span class="nav-icon">◉</span> Relatórios
+    </div>
+    <div class="nav-item" onclick="showPage('categorias')">
+      <span class="nav-icon">◎</span> Categorias
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- PAGE: DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Resumo financeiro do período atual</div>
+
+      <div class="summary-grid">
+        <div class="sum-card highlight-green">
+          <div class="label">Total Receitas</div>
+          <div class="value positive" id="sum-receitas">R$ 0,00</div>
+          <div class="trend" id="count-receitas">0 lançamentos</div>
+        </div>
+        <div class="sum-card highlight-red">
+          <div class="label">Total Despesas</div>
+          <div class="value negative" id="sum-despesas">R$ 0,00</div>
+          <div class="trend" id="count-despesas">0 lançamentos</div>
+        </div>
+        <div class="sum-card">
+          <div class="label">Saldo Atual</div>
+          <div class="value" id="sum-saldo">R$ 0,00</div>
+          <div class="trend" id="saldo-status">—</div>
+        </div>
+        <div class="sum-card">
+          <div class="label">Pendentes</div>
+          <div class="value neutral" id="sum-pendentes">R$ 0,00</div>
+          <div class="trend" id="count-pendentes">0 lançamentos</div>
+        </div>
+      </div>
+
+      <!-- CHART -->
+      <div class="card">
+        <div class="card-title">📊 Receitas vs Despesas — Últimos 6 meses</div>
+        <div class="chart-area" id="chart-bars"></div>
+        <div class="chart-labels" id="chart-labels"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green-mid)"></div> Receitas</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red-mid)"></div> Despesas</div>
+        </div>
+      </div>
+
+      <!-- RECENT -->
+      <div class="card">
+        <div class="card-title">⟳ Últimas Transações</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody">
+              <tr><td colspan="5"><div class="empty-state"><div class="icon">✦</div><p>Nenhuma transação ainda.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: NOVO LANÇAMENTO -->
+    <div class="page" id="page-novo">
+      <div class="page-title">Novo Lançamento</div>
+      <div class="page-sub">Adicione uma receita ou despesa</div>
+
+      <div class="card">
+        <div class="card-title">✦ Tipo de lançamento</div>
+        <div class="type-tabs">
+          <div class="type-tab receita selected" onclick="selectType('receita')">↑ Receita</div>
+          <div class="type-tab despesa" onclick="selectType('despesa')">↓ Despesa</div>
+        </div>
+        <input type="hidden" id="form-tipo" value="receita">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Descrição *</label>
+            <input type="text" id="form-desc" placeholder="Ex.: Salário, Aluguel...">
+          </div>
+          <div class="form-group">
+            <label>Valor (R$) *</label>
+            <input type="number" id="form-valor" placeholder="0,00" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Data *</label>
+            <input type="date" id="form-data">
+          </div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <select id="form-categoria"></select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="form-status">
+              <option value="pago">Pago / Recebido</option>
+              <option value="pendente">Pendente</option>
+              <option value="atrasado">Atrasado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Recorrência</label>
+            <select id="form-recorrencia">
+              <option value="nenhuma">Nenhuma</option>
+              <option value="mensal">Mensal</option>
+              <option value="anual">Anual</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Observações</label>
+            <textarea id="form-obs" placeholder="Detalhes adicionais..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="clearForm()">Limpar</button>
+          <button class="btn btn-primary" onclick="saveTransaction()">Salvar Lançamento</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: TRANSAÇÕES -->
+    <div class="page" id="page-transacoes">
+      <div class="page-title">Transações</div>
+      <div class="page-sub">Todos os lançamentos registrados</div>
+
+      <div class="filter-bar">
+        <input type="text" id="filter-search" placeholder="Buscar..." oninput="renderTransacoes()">
+        <select id="filter-tipo" onchange="renderTransacoes()">
+          <option value="">Todos os tipos</option>
+          <option value="receita">Receitas</option>
+          <option value="despesa">Despesas</option>
+        </select>
+        <select id="filter-status" onchange="renderTransacoes()">
+          <option value="">Todos status</option>
+          <option value="pago">Pago</option>
+          <option value="pendente">Pendente</option>
+          <option value="atrasado">Atrasado</option>
+        </select>
+        <select id="filter-cat" onchange="renderTransacoes()">
+          <option value="">Todas categorias</option>
+        </select>
+        <div class="spacer"></div>
+        <button class="btn btn-outline" onclick="showPage('novo')">+ Novo</button>
+      </div>
+
+      <div class="card" style="padding:0;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th style="text-align:right">Valor</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="trans-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: RELATÓRIO -->
+    <div class="page" id="page-relatorio">
+      <div class="page-title">Relatórios</div>
+      <div class="page-sub">Análise financeira detalhada</div>
+
+      <div class="summary-grid" style="margin-bottom:1.5rem">
+        <div class="sum-card">
+          <div class="label">Margem Líquida</div>
+          <div class="value" id="rel-margem">—</div>
+          <div class="trend">Receitas - Despesas</div>
+        </div>
+        <div class="sum-card">
+          <div class="label">Ticket Médio Rec.</div>
+          <div class="value positive" id="rel-ticket-rec">—</div>
+          <div class="trend">Por lançamento</div>
+        </div>
+        <div class="sum-card">
+          <div class="label">Ticket Médio Desp.</div>
+          <div class="value negative" id="rel-ticket-dep">—</div>
+          <div class="trend">Por lançamento</div>
+        </div>
+        <div class="sum-card">
+          <div class="label">Total Lançamentos</div>
+          <div class="value neutral" id="rel-total">0</div>
+          <div class="trend">Registros</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="card">
+          <div class="card-title">↑ Top Categorias — Receitas</div>
+          <div class="top-list" id="top-rec"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">↓ Top Categorias — Despesas</div>
+          <div class="top-list" id="top-dep"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⟲ Distribuição por Status</div>
+        <div id="status-dist" style="display:flex;gap:20px;flex-wrap:wrap;padding:0.5rem 0"></div>
+      </div>
+    </div>
+
+    <!-- PAGE: CATEGORIAS -->
+    <div class="page" id="page-categorias">
+      <div class="page-title">Categorias</div>
+      <div class="page-sub">Gerencie suas categorias de lançamento</div>
+
+      <div class="card">
+        <div class="card-title">+ Nova Categoria</div>
+        <div style="display:flex;gap:10px;align-items:flex-end;">
+          <div class="form-group" style="flex:1">
+            <label>Nome da Categoria</label>
+            <input type="text" id="cat-nome" placeholder="Ex.: Alimentação, Freelance...">
+          </div>
+          <div class="form-group">
+            <label>Tipo</label>
+            <select id="cat-tipo">
+              <option value="ambos">Ambos</option>
+              <option value="receita">Receita</option>
+              <option value="despesa">Despesa</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="addCategoria()" style="margin-bottom:0">Adicionar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">◎ Categorias Cadastradas</div>
+        <div id="cat-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">Editar Transação</div>
+    <input type="hidden" id="edit-id">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Descrição</label>
+        <input type="text" id="edit-desc">
+      </div>
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" id="edit-valor" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="edit-data">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="edit-status">
+          <option value="pago">Pago / Recebido</option>
+          <option value="pendente">Pendente</option>
+          <option value="atrasado">Atrasado</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea id="edit-obs"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const KEY = 'contafacil_data';
+const KEY_CAT = 'contafacil_cats';
+
+let transactions = JSON.parse(localStorage.getItem(KEY) || '[]');
+let categories = JSON.parse(localStorage.getItem(KEY_CAT) || 'null') || [
+  { id: 'c1', nome: 'Salário', tipo: 'receita' },
+  { id: 'c2', nome: 'Freelance', tipo: 'receita' },
+  { id: 'c3', nome: 'Investimentos', tipo: 'receita' },
+  { id: 'c4', nome: 'Alimentação', tipo: 'despesa' },
+  { id: 'c5', nome: 'Moradia', tipo: 'despesa' },
+  { id: 'c6', nome: 'Transporte', tipo: 'despesa' },
+  { id: 'c7', nome: 'Saúde', tipo: 'ambos' },
+  { id: 'c8', nome: 'Educação', tipo: 'ambos' },
+  { id: 'c9', nome: 'Lazer', tipo: 'ambos' },
+  { id: 'c10', nome: 'Outros', tipo: 'ambos' },
+];
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(transactions));
+  localStorage.setItem(KEY_CAT, JSON.stringify(categories));
+}
+
+function fmt(v) {
+  return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  const [y, m, d] = s.split('-');
+  return d + '/' + m + '/' + y;
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if (el.getAttribute('onclick') && el.getAttribute('onclick').includes("'" + p + "'")) {
+      el.classList.add('active');
+    }
+  });
+  if (p === 'dashboard') updateDashboard();
+  if (p === 'transacoes') { populateFilterCats(); renderTransacoes(); }
+  if (p === 'relatorio') updateRelatorio();
+  if (p === 'categorias') renderCategorias();
+  if (p === 'novo') { populateCatSelect(); setTodayDate(); }
+}
+
+function setTodayDate() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('form-data').value = today;
+}
+
+function selectType(t) {
+  document.getElementById('form-tipo').value = t;
+  document.querySelectorAll('.type-tab').forEach(el => el.classList.remove('selected'));
+  document.querySelector('.type-tab.' + t).classList.add('selected');
+  populateCatSelect();
+}
+
+function populateCatSelect() {
+  const tipo = document.getElementById('form-tipo').value;
+  const sel = document.getElementById('form-categoria');
+  sel.innerHTML = '<option value="">— Selecionar —</option>';
+  categories.filter(c => c.tipo === 'ambos' || c.tipo === tipo).forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.nome;
+    o.textContent = c.nome;
+    sel.appendChild(o);
+  });
+}
+
+function populateFilterCats() {
+  const sel = document.getElementById('filter-cat');
+  sel.innerHTML = '<option value="">Todas categorias</option>';
+  categories.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.nome;
+    o.textContent = c.nome;
+    sel.appendChild(o);
+  });
+}
+
+function clearForm() {
+  ['form-desc', 'form-valor', 'form-obs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('form-status').value = 'pago';
+  document.getElementById('form-recorrencia').value = 'nenhuma';
+  document.getElementById('form-categoria').value = '';
+  setTodayDate();
+}
+
+function saveTransaction() {
+  const desc = document.getElementById('form-desc').value.trim();
+  const valor = parseFloat(document.getElementById('form-valor').value);
+  const data = document.getElementById('form-data').value;
+  if (!desc) { toast('Informe a descrição.', 'error'); return; }
+  if (!valor || valor <= 0) { toast('Informe um valor válido.', 'error'); return; }
+  if (!data) { toast('Informe a data.', 'error'); return; }
+
+  const t = {
+    id: uid(),
+    tipo: document.getElementById('form-tipo').value,
+    desc, valor, data,
+    categoria: document.getElementById('form-categoria').value || 'Outros',
+    status: document.getElementById('form-status').value,
+    recorrencia: document.getElementById('form-recorrencia').value,
+    obs: document.getElementById('form-obs').value.trim(),
+    criadoEm: new Date().toISOString()
+  };
+
+  transactions.unshift(t);
+  save();
+  clearForm();
+  toast('Lançamento salvo com sucesso!', 'success');
+  setTimeout(() => showPage('transacoes'), 500);
+}
+
+function renderTransacoes() {
+  const search = (document.getElementById('filter-search').value || '').toLowerCase();
+  const tipo = document.getElementById('filter-tipo').value;
+  const status = document.getElementById('filter-status').value;
+  const cat = document.getElementById('filter-cat').value;
+
+  let list = transactions.filter(t => {
+    if (tipo && t.tipo !== tipo) return false;
+    if (status && t.status !== status) return false;
+    if (cat && t.categoria !== cat) return false;
+    if (search && !t.desc.toLowerCase().includes(search) && !t.categoria.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('trans-tbody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="icon">✦</div><p>Nenhuma transação encontrada.</p></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(t => `
+    <tr>
+      <td class="mono">${fmtDate(t.data)}</td>
+      <td>
+        <div style="font-weight:500;font-size:13.5px">${t.desc}</div>
+        ${t.obs ? '<div style="font-size:11px;color:var(--text3)">' + t.obs + '</div>' : ''}
+      </td>
+      <td><span class="cat-tag">${t.categoria}</span></td>
+      <td><span class="badge ${t.tipo}">${t.tipo === 'receita' ? '↑ Receita' : '↓ Despesa'}</span></td>
+      <td><span class="badge ${t.status}">${t.status.charAt(0).toUpperCase() + t.status.slice(1)}</span></td>
+      <td style="text-align:right"><span class="${t.tipo === 'receita' ? 'amount-pos' : 'amount-neg'}">${t.tipo === 'receita' ? '+' : '-'}${fmt(t.valor)}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline" style="padding:3px 10px;font-size:12px" onclick="openEdit('${t.id}')">Editar</button>
+          <button class="btn btn-danger" style="padding:3px 10px;font-size:12px" onclick="deleteT('${t.id}')">✕</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function deleteT(id) {
+  if (!confirm('Excluir esta transação?')) return;
+  transactions = transactions.filter(t => t.id !== id);
+  save();
+  renderTransacoes();
+  toast('Transação excluída.', 'success');
+}
+
+function openEdit(id) {
+  const t = transactions.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-desc').value = t.desc;
+  document.getElementById('edit-valor').value = t.valor;
+  document.getElementById('edit-data').value = t.data;
+  document.getElementById('edit-status').value = t.status;
+  document.getElementById('edit-obs').value = t.obs || '';
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('edit-modal').classList.remove('open'); }
+
+function saveEdit() {
+  const id = document.getElementById('edit-id').value;
+  const idx = transactions.findIndex(t => t.id === id);
+  if (idx < 0) return;
+  transactions[idx].desc = document.getElementById('edit-desc').value.trim();
+  transactions[idx].valor = parseFloat(document.getElementById('edit-valor').value);
+  transactions[idx].data = document.getElementById('edit-data').value;
+  transactions[idx].status = document.getElementById('edit-status').value;
+  transactions[idx].obs = document.getElementById('edit-obs').value.trim();
+  save();
+  closeModal();
+  renderTransacoes();
+  toast('Alterações salvas.', 'success');
+}
+
+function updateDashboard() {
+  const rec = transactions.filter(t => t.tipo === 'receita');
+  const dep = transactions.filter(t => t.tipo === 'despesa');
+  const pend = transactions.filter(t => t.status === 'pendente');
+
+  const totalRec = rec.reduce((a, t) => a + Number(t.valor), 0);
+  const totalDep = dep.reduce((a, t) => a + Number(t.valor), 0);
+  const saldo = totalRec - totalDep;
+  const totalPend = pend.reduce((a, t) => a + Number(t.valor), 0);
+
+  document.getElementById('sum-receitas').textContent = fmt(totalRec);
+  document.getElementById('count-receitas').textContent = rec.length + ' lançamento(s)';
+  document.getElementById('sum-despesas').textContent = fmt(totalDep);
+  document.getElementById('count-despesas').textContent = dep.length + ' lançamento(s)';
+  document.getElementById('sum-saldo').textContent = fmt(saldo);
+  document.getElementById('sum-saldo').className = 'value ' + (saldo >= 0 ? 'positive' : 'negative');
+  document.getElementById('saldo-status').textContent = saldo >= 0 ? '✓ Positivo' : '⚠ Negativo';
+  document.getElementById('sum-pendentes').textContent = fmt(totalPend);
+  document.getElementById('count-pendentes').textContent = pend.length + ' lançamento(s)';
+
+  renderChart();
+  renderRecent();
+}
+
+function renderRecent() {
+  const tbody = document.getElementById('recent-tbody');
+  const list = transactions.slice(0, 8);
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="icon">✦</div><p>Nenhuma transação ainda.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(t => `
+    <tr>
+      <td class="mono">${fmtDate(t.data)}</td>
+      <td style="font-size:13.5px">${t.desc}</td>
+      <td><span class="cat-tag">${t.categoria}</span></td>
+      <td><span class="badge ${t.tipo}">${t.tipo === 'receita' ? '↑ Receita' : '↓ Despesa'}</span></td>
+      <td><span class="${t.tipo === 'receita' ? 'amount-pos' : 'amount-neg'}">${t.tipo === 'receita' ? '+' : '-'}${fmt(t.valor)}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderChart() {
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), label: d.toLocaleString('pt-BR', { month: 'short' }) });
+  }
+
+  const data = months.map(m => {
+    const rec = transactions.filter(t => t.tipo === 'receita' && t.data && t.data.startsWith(m.key)).reduce((a, t) => a + Number(t.valor), 0);
+    const dep = transactions.filter(t => t.tipo === 'despesa' && t.data && t.data.startsWith(m.key)).reduce((a, t) => a + Number(t.valor), 0);
+    return { ...m, rec, dep };
+  });
+
+  const maxVal = Math.max(...data.map(d => Math.max(d.rec, d.dep)), 1);
+
+  document.getElementById('chart-bars').innerHTML = data.map(d => `
+    <div class="bar-group">
+      <div class="bar rec" style="height:${Math.max(2, (d.rec / maxVal) * 110)}px" title="Receita: ${fmt(d.rec)}"></div>
+      <div class="bar dep" style="height:${Math.max(2, (d.dep / maxVal) * 110)}px" title="Despesa: ${fmt(d.dep)}"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('chart-labels').innerHTML = data.map(d => `<span>${d.label}</span>`).join('');
+}
+
+function updateRelatorio() {
+  const rec = transactions.filter(t => t.tipo === 'receita');
+  const dep = transactions.filter(t => t.tipo === 'despesa');
+  const totalRec = rec.reduce((a, t) => a + Number(t.valor), 0);
+  const totalDep = dep.reduce((a, t) => a + Number(t.valor), 0);
+
+  document.getElementById('rel-margem').textContent = fmt(totalRec - totalDep);
+  document.getElementById('rel-margem').className = 'value ' + (totalRec - totalDep >= 0 ? 'positive' : 'negative');
+  document.getElementById('rel-ticket-rec').textContent = rec.length ? fmt(totalRec / rec.length) : '—';
+  document.getElementById('rel-ticket-dep').textContent = dep.length ? fmt(totalDep / dep.length) : '—';
+  document.getElementById('rel-total').textContent = transactions.length;
+
+  // Top cats
+  function topCats(list, total) {
+    const map = {};
+    list.forEach(t => { map[t.categoria] = (map[t.categoria] || 0) + Number(t.valor); });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nome, val]) => ({ nome, val, pct: total ? Math.round(val / total * 100) : 0 }));
+  }
+
+  function renderTopList(id, items, color) {
+    const el = document.getElementById(id);
+    if (!items.length) { el.innerHTML = '<p style="color:var(--text3);font-size:13px">Nenhum dado.</p>'; return; }
+    el.innerHTML = items.map(it => `
+      <div class="top-item">
+        <div class="name">${it.nome}</div>
+        <div style="flex:2">
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width:${it.pct}%;background:${color}"></div>
+          </div>
+        </div>
+        <div class="pct">${it.pct}%</div>
+        <div class="mono" style="min-width:90px;text-align:right;font-size:12px;color:var(--text2)">${fmt(it.val)}</div>
+      </div>
+    `).join('');
+  }
+
+  renderTopList('top-rec', topCats(rec, totalRec), 'var(--green-mid)');
+  renderTopList('top-dep', topCats(dep, totalDep), 'var(--red-mid)');
+
+  // Status dist
+  const statuses = { pago: 0, pendente: 0, atrasado: 0 };
+  transactions.forEach(t => { statuses[t.status] = (statuses[t.status] || 0) + 1; });
+  const total = transactions.length || 1;
+  document.getElementById('status-dist').innerHTML = Object.entries(statuses).map(([s, n]) => `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px">
+      <div style="font-size:22px;font-family:'DM Mono',monospace;font-weight:500;color:var(--text)">${n}</div>
+      <span class="badge ${s}">${s.charAt(0).toUpperCase() + s.slice(1)}</span>
+      <div style="font-size:11px;color:var(--text3)">${Math.round(n / total * 100)}% do total</div>
+    </div>
+  `).join('');
+}
+
+function renderCategorias() {
+  const el = document.getElementById('cat-list');
+  if (!categories.length) { el.innerHTML = '<p style="color:var(--text3);font-size:13px;padding:0.5rem">Nenhuma categoria.</p>'; return; }
+  el.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;padding:0.5rem 0">
+      ${categories.map(c => `
+        <div style="display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:5px 10px">
+          <span style="font-size:13px;font-weight:500">${c.nome}</span>
+          <span class="badge ${c.tipo === 'receita' ? 'receita' : c.tipo === 'despesa' ? 'despesa' : ''}" style="font-size:10px">${c.tipo}</span>
+          <button onclick="deleteCat('${c.id}')" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:0 2px;line-height:1" title="Excluir">✕</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function addCategoria() {
+  const nome = document.getElementById('cat-nome').value.trim();
+  if (!nome) { toast('Informe o nome.', 'error'); return; }
+  if (categories.find(c => c.nome.toLowerCase() === nome.toLowerCase())) { toast('Categoria já existe.', 'error'); return; }
+  categories.push({ id: uid(), nome, tipo: document.getElementById('cat-tipo').value });
+  save();
+  document.getElementById('cat-nome').value = '';
+  renderCategorias();
+  toast('Categoria adicionada!', 'success');
+}
+
+function deleteCat(id) {
+  categories = categories.filter(c => c.id !== id);
+  save();
+  renderCategorias();
+  toast('Categoria removida.', 'success');
+}
+
+let toastTimer;
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 2800);
+}
+
+// INIT
+(function init() {
+  // Date in topbar
+  const d = new Date();
+  document.getElementById('topbar-date').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  setTodayDate();
+  populateCatSelect();
+  updateDashboard();
+
+  // Close modal on bg click
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+})();
+</script>
+</body>
+</html>
